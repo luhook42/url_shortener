@@ -155,7 +155,7 @@ The test runs 50 virtual users for 30 seconds. Most requests are redirects, the 
 Pushes to `main` then also run:
 
 3. **build**: logs in to GCP through Workload Identity Federation, then builds the image and pushes it to Artifact Registry tagged with the commit SHA.
-4. **deploy**: skips the deploy if a newer commit has landed on `main`. Otherwise it SSHes into the VM as `deploy <sha>` and then `health`. The SSH key is limited to `infra/bin/deploy.sh`, which:
+4. **deploy**: skips the deploy if a newer commit has landed on `main`. Otherwise it SSHes into the VM as `deploy <sha>` and then `health`. The SSH key is limited to `infra/vm/usr/local/bin/deploy.sh`, which:
 
    - pulls the image for that commit
    - runs migrations from the new image before changing the checkout, so a failed migration leaves the running version alone
