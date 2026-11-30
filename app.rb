@@ -60,7 +60,6 @@ DUMMY_DIGEST = BCrypt::Password.create(SecureRandom.hex(32))
 # nobody else can lock an account's owner out (see config/rack_attack.rb).
 KNOWN_DEVICES = KnownDevice.new(settings.session_secret)
 
-CODE_CHARS = [*'a'..'z', *'A'..'Z', *'0'..'9'].freeze
 # Every real short code matches this. Anything else is rejected before it
 # reaches Redis, Postgres or the logs.
 CODE_FORMAT = /\A[a-zA-Z0-9]{7}\z/.freeze
@@ -114,7 +113,7 @@ use Rack::Attack
 # ---------------------------------------------------------------------------
 
 def generate_code(length = 7)
-  Array.new(length) { CODE_CHARS.sample }.join
+  SecureRandom.alphanumeric(length)
 end
 
 def valid_http_url?(value)
