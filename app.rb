@@ -152,6 +152,12 @@ helpers do
       end
   end
 
+  # The links this request may see and change: a signed-in user's own links,
+  # or every link for a script using the API token.
+  def visible_links
+    current_user ? current_user.links : Link.all
+  end
+
   def json_error(status, message)
     halt status, { error: message }.to_json
   end
@@ -189,7 +195,7 @@ end
 
 get '/links' do
   content_type :json
-  Link.order(created_at: :desc).to_json
+  visible_links.order(created_at: :desc).to_json
 end
 
 post '/links' do
@@ -198,7 +204,7 @@ post '/links' do
 
   link = nil
   loop do
-    link = Link.create!(short_code: generate_code, long_url: long_url)
+    link = Link.create!(short_code: generate_code, long_url: long_url, user: current_user)
     break
   rescue ActiveRecord::RecordNotUnique
     next
@@ -211,7 +217,9 @@ end
 put '/links/:code' do
   content_type :json
   code = params['code']
-  link = Link.find_by(short_code: code)
+  # Someone else's link gets the same 404 as a missing one, so its existence
+  # isn't confirmed (a 403 would say "it exists, it's just not yours").
+  link = visible_links.find_by(short_code: code)
   json_error 404, 'not found' unless link
 
   new_url = require_valid_url!(params['url'])
