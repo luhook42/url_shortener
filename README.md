@@ -21,15 +21,15 @@ A small URL shortener: a Sinatra API backed by Postgres, with Redis caching the 
 
 ## API
 
-| Method | Path           | Auth | What it does                                                      |
-| ------ | -------------- | ---- | ----------------------------------------------------------------- |
-| `GET`  | `/health`      | no   | `ok` if Postgres and Redis both answer, otherwise `503 unhealthy` |
-| `GET`  | `/links`       | yes  | All links as JSON, newest first                                   |
-| `POST` | `/links`       | yes  | Creates a link from form param `url`, returns `201` with the link |
-| `PUT`  | `/links/:code` | yes  | Changes the link's `url` and writes the new URL to the cache      |
-| `GET`  | `/:code`       | no   | `302` redirect to the long URL, or `404`                          |
+| Method | Path           | Auth | What it does                                                             |
+| ------ | -------------- | ---- | ------------------------------------------------------------------------ |
+| `GET`  | `/health`      | no   | `ok` if Postgres and Redis both answer, otherwise `503 unhealthy`        |
+| `GET`  | `/links`       | yes  | Your links as JSON, newest first (every link with the API token)         |
+| `POST` | `/links`       | yes  | Creates a link from form param `url` (`201`), owned by whoever signed in |
+| `PUT`  | `/links/:code` | yes  | Changes the link's `url` and writes the new URL to the cache             |
+| `GET`  | `/:code`       | no   | `302` redirect to the long URL, or `404`                                 |
 
-The `/links` routes need `Authorization: Bearer <API_TOKEN>` and return `401` without it. `POST` and `PUT` return `400` if `url` is missing or isn't an http(s) URL with a host.
+The `/links` routes need either a signed-in session (`POST /session`) or `Authorization: Bearer <API_TOKEN>`, and return `401` without one. A signed-in user only sees and changes their own links; `PUT` on anyone else's link returns `404`, the same as a link that doesn't exist. The API token is for scripts and manages every link, including ones with no owner (those made with the token, or before accounts existed). `POST` and `PUT` return `400` if `url` is missing or isn't an http(s) URL with a host.
 
 Short codes are 7 random alphanumeric characters. Every redirect adds one to the link's `click_count`, whether or not it was cached. Redirects check Redis (`link:<code>`, 24-hour TTL) first and fall back to Postgres, filling the cache on a miss. If Redis is unreachable, redirects still work from Postgres alone.
 

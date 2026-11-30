@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 20_261_117_212_944) do
+ActiveRecord::Schema[8.1].define(version: 20_261_130_214_725) do
   # These are extensions that must be enabled in order to support this database
   enable_extension 'pg_catalog.plpgsql'
 
@@ -20,7 +20,9 @@ ActiveRecord::Schema[8.1].define(version: 20_261_117_212_944) do
     t.string 'long_url', null: false
     t.string 'short_code', null: false
     t.datetime 'updated_at', null: false
+    t.bigint 'user_id'
     t.index ['short_code'], name: 'index_links_on_short_code', unique: true
+    t.index ['user_id'], name: 'index_links_on_user_id'
   end
 
   create_table 'users', force: :cascade do |t|
@@ -31,4 +33,6 @@ ActiveRecord::Schema[8.1].define(version: 20_261_117_212_944) do
     t.datetime 'updated_at', null: false
     t.index ['email'], name: 'index_users_on_email', unique: true
   end
+
+  add_foreign_key 'links', 'users'
 end
