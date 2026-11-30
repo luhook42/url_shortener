@@ -103,6 +103,7 @@ class AppTest < AppTestCase
     get '/links'
 
     assert_equal 401, last_response.status
+    assert_equal 'application/json', last_response.media_type
   end
 
   def test_redirect_and_health_stay_public
