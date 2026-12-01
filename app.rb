@@ -50,7 +50,9 @@ DASHBOARD_ORIGINS = ['http://localhost:5173'].freeze
 # Sinatra's HttpOrigin check drops the session on a POST/PUT/DELETE whose
 # Origin isn't this API's own, which blocks CSRF from other sites but also
 # the dashboard. Permit the dashboard; every other origin still loses it.
-set :protection, permitted_origins: DASHBOARD_ORIGINS
+# RemoteToken is off: it saved an unused CSRF token in the session on every
+# request, so every visitor got a cookie. CSRF is blocked by HttpOrigin above.
+set :protection, permitted_origins: DASHBOARD_ORIGINS, except: [:remote_token]
 
 # Compared against when an email doesn't exist, so a wrong email takes as long
 # as a wrong password and the response time doesn't reveal which emails exist.
