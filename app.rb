@@ -158,6 +158,7 @@ helpers do
   end
 
   def json_error(status, message)
+    content_type :json
     halt status, { error: message }.to_json
   end
 
