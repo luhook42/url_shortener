@@ -1,3 +1,9 @@
 luke-links.com {
+	header {
+		Strict-Transport-Security "max-age=300"
+		Content-Security-Policy "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+		-X-XSS-Protection
+		-Via
+	}
 	reverse_proxy web:4567
 }
