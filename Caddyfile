@@ -5,5 +5,10 @@ luke-links.com {
 		-X-XSS-Protection
 		-Via
 	}
+	# Blocks huge bodies before they reach Ruby. Well above MAX_URL_LENGTH (8,000)
+	# because form encoding turns each special byte into 3 characters (é is %C3%A9).
+	request_body {
+		max_size 32KB
+	}
 	reverse_proxy web:4567
 }

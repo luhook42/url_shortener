@@ -65,8 +65,10 @@ KNOWN_DEVICES = KnownDevice.new(settings.session_secret)
 # Every real short code matches this. Anything else is rejected before it
 # reaches Redis, Postgres or the logs.
 CODE_FORMAT = /\A[a-zA-Z0-9]{7}\z/.freeze
-# Longer URLs could never redirect: too big for a Location header.
-MAX_URL_LENGTH = 2048
+# The HTTP standard (RFC 9110) recommends supporting URLs of at least 8,000
+# characters. Much longer ones risk being too big for a Location header, and
+# waste space. Matches the links_long_url_length database constraint.
+MAX_URL_LENGTH = 8000
 CACHE_TTL = 86_400 # seconds (24 hours)
 
 # Manages pooled Redis connections for the application.
