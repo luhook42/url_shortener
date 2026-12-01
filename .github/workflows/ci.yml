@@ -37,8 +37,8 @@ jobs:
       DATABASE_URL: postgres://postgres:postgres@localhost:5432/url_shortener_test
       REDIS_URL: redis://localhost:6379/1
     steps:
-      - uses: actions/checkout@v7
-      - uses: ruby/setup-ruby@v1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1.346.0
         with:
           ruby-version: "4.0.9"
           bundler-cache: true
@@ -50,8 +50,8 @@ jobs:
       run:
         working-directory: dashboard
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
           cache: npm
@@ -69,13 +69,13 @@ jobs:
     env:
       IMAGE: us-central1-docker.pkg.dev/project-e985c781-9e31-44bf-bee/shortener/web:${{ github.sha }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Log in to Google Cloud
-        uses: google-github-actions/auth@v3
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
         with:
           workload_identity_provider: projects/798087845729/locations/global/workloadIdentityPools/github/providers/github
           service_account: ci-pusher@project-e985c781-9e31-44bf-bee.iam.gserviceaccount.com
-      - uses: google-github-actions/setup-gcloud@v3
+      - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
       - name: Let Docker use the registry
         run: gcloud auth configure-docker us-central1-docker.pkg.dev --quiet
       - name: Build and push
