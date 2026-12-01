@@ -175,6 +175,14 @@ end
 # also match /links and /health, so it must stay last.
 # ---------------------------------------------------------------------------
 
+# Rack::Protection sends "x-xss-protection: 1; mode=block", which turns on an
+# XSS auditor browsers have since removed and that could itself be abused.
+# It only fills the header in if it's unset, so setting "0" here replaces it.
+# (Disabling its XSSHeader instead would also drop x-content-type-options.)
+before do
+  headers 'x-xss-protection' => '0'
+end
+
 # Used by the deploy gate, site-health.sh and the GCP uptime check, so it must
 # fail when the app cannot serve redirects, not just when Puma is down.
 get '/health' do
