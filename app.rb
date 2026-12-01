@@ -65,6 +65,8 @@ KNOWN_DEVICES = KnownDevice.new(settings.session_secret)
 # Every real short code matches this. Anything else is rejected before it
 # reaches Redis, Postgres or the logs.
 CODE_FORMAT = /\A[a-zA-Z0-9]{7}\z/.freeze
+# Longer URLs could never redirect: too big for a Location header.
+MAX_URL_LENGTH = 2048
 CACHE_TTL = 86_400 # seconds (24 hours)
 
 # Manages pooled Redis connections for the application.
@@ -119,6 +121,8 @@ def generate_code(length = 7)
 end
 
 def valid_http_url?(value)
+  return false if value.to_s.length > MAX_URL_LENGTH
+
   uri = URI.parse(value)
   uri.is_a?(URI::HTTP) && !uri.host.to_s.empty?
 rescue URI::InvalidURIError
