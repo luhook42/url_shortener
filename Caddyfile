@@ -1,6 +1,6 @@
 luke-links.com {
 	header {
-		Strict-Transport-Security "max-age=300"
+		Strict-Transport-Security "max-age=31536000"
 		Content-Security-Policy "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
 		-X-XSS-Protection
 		-Via
