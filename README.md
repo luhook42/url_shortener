@@ -149,8 +149,10 @@ The test runs 50 virtual users for 30 seconds. Most requests are redirects, the 
 
 `.github/workflows/ci.yml` runs on every pull request and every push to `main`:
 
-1. **test**: runs the test suite against Postgres 18 and Redis 8.10 service containers.
-2. **dashboard**: lints and builds the dashboard.
+1. **test**: runs the test suite against Postgres 18 and Redis 8.10 service containers, then checks the gems against known advisories (`bundle-audit`). The audit runs last so that a newly published advisory doesn't hide the test results.
+2. **dashboard**: checks npm packages for high or critical advisories (`npm audit --audit-level=high`), then lints and builds the dashboard.
+
+The audits can fail on a day nothing changed, because a new advisory was published for a dependency already in use. The fix is usually to merge (or run) the update for that package.
 
 Pushes to `main` then also run:
 
