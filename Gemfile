@@ -18,4 +18,5 @@ gem 'sinatra-activerecord'
 gem 'minitest', '~> 6.1', group: :test
 gem 'rack-test', '~> 2.3', group: :test
 
+gem 'bundler-audit', '~> 0.9', group: :development
 gem 'rubocop', '~> 1.92', group: :development
