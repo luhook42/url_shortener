@@ -14,6 +14,7 @@ require 'uri'
 require_relative 'models/link'
 require_relative 'models/user'
 require_relative 'lib/known_device'
+require_relative 'lib/security_log'
 
 # ---------------------------------------------------------------------------
 # Configuration
@@ -198,7 +199,10 @@ end
 
 before %r{/links(?:/.*)?} do
   # A signed-in dashboard user, or a script with the API token.
-  json_error 401, 'unauthorized' unless current_user || authorized?
+  unless current_user || authorized?
+    SecurityLog.event('api_unauthorized', ip: request.ip, path: request.path_info[0, 200])
+    json_error 401, 'unauthorized'
+  end
 end
 
 get '/links' do
@@ -250,12 +254,16 @@ post '/session' do
 
   # Same work and same answer whether the email exists or not.
   ok = user ? user.authenticate(password) : (BCrypt::Password.new(DUMMY_DIGEST).is_password?(password) && false)
-  json_error 401, 'invalid email or password' unless ok
+  unless ok
+    SecurityLog.event('sign_in_failed', ip: request.ip, user_id: user&.id)
+    json_error 401, 'invalid email or password'
+  end
 
   session.clear # a fresh session on sign-in, never one that existed before
   session[:user_id] = user.id
   session[:session_version] = user.session_version
   session[:signed_in_at] = Time.now.to_i
+  SecurityLog.event('sign_in_succeeded', ip: request.ip, user_id: user.id)
   # Kept after sign-out on purpose: it only exempts this browser from the
   # per-email limit, and is only sent to /session.
   response.set_cookie(KnownDevice::COOKIE,
