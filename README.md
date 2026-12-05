@@ -56,7 +56,7 @@ The API is then on http://localhost:4567. The `caddy` service starts too and wil
 
 | File               | What it creates                                                                                                      |
 | ------------------ | -------------------------------------------------------------------------------------------------------------------- |
-| `k8s/db.yaml`      | Postgres 18.6 Deployment (1 replica, `Recreate` strategy), a 1Gi `pgdata` PersistentVolumeClaim and the `db` Service |
+| `k8s/db.yaml`      | Postgres 18.7 Deployment (1 replica, `Recreate` strategy), a 1Gi `pgdata` PersistentVolumeClaim and the `db` Service |
 | `k8s/redis.yaml`   | Redis 8.10.3 Deployment with the same `maxmemory` settings as Compose, and the `redis` Service. No disk              |
 | `k8s/migrate.yaml` | A Job that runs `rake db:migrate` once and stops                                                                     |
 | `k8s/web.yaml`     | The `web` Deployment (2 replicas, readiness and liveness probes on `/health`) and the `web` Service                  |
@@ -103,7 +103,7 @@ Postgres data lives in the `pgdata` claim and survives the `db` Pod being replac
 
 ### Without Docker
 
-Needs Ruby 4.0.9, plus Postgres and Redis running on localhost.
+Needs Ruby 4.0.10, plus Postgres and Redis running on localhost.
 
 ```sh
 bundle install
