@@ -56,7 +56,7 @@ The API is then on http://localhost:4567. The `caddy` service starts too and wil
 
 | File               | What it creates                                                                                                      |
 | ------------------ | -------------------------------------------------------------------------------------------------------------------- |
-| `k8s/db.yaml`      | Postgres 18.6 Deployment (1 replica, `Recreate` strategy), a 1Gi `pgdata` PersistentVolumeClaim and the `db` Service |
+| `k8s/db.yaml`      | Postgres 18.7 Deployment (1 replica, `Recreate` strategy), a 1Gi `pgdata` PersistentVolumeClaim and the `db` Service |
 | `k8s/redis.yaml`   | Redis 8.10.3 Deployment with the same `maxmemory` settings as Compose, and the `redis` Service. No disk              |
 | `k8s/migrate.yaml` | A Job that runs `rake db:migrate` once and stops                                                                     |
 | `k8s/web.yaml`     | The `web` Deployment (2 replicas, readiness and liveness probes on `/health`) and the `web` Service                  |
