@@ -83,3 +83,13 @@ Rack::Attack.throttle('sign-in/email', limit: 5, period: 60) do |req|
   req.sign_in_email if req.sign_in? && !req.known_device_id
 end
 Rack::Attack.throttle('sign-in/device', limit: 5, period: 60) { |req| req.known_device_id if req.sign_in? }
+
+require_relative '../lib/security_log'
+
+# One log line per blocked request, so Cloud Logging can count them. The path
+# is cut to 200 characters: it's attacker-controlled, and a flood of huge
+# paths shouldn't become a flood of huge log lines.
+ActiveSupport::Notifications.subscribe('throttle.rack_attack') do |_name, _start, _finish, _id, payload|
+  req = payload[:request]
+  SecurityLog.event('rate_limited', ip: req.ip, rule: req.env['rack.attack.matched'], path: req.path[0, 200])
+end
