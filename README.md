@@ -103,7 +103,7 @@ Postgres data lives in the `pgdata` claim and survives the `db` Pod being replac
 
 ### Without Docker
 
-Needs Ruby 4.0.9, plus Postgres and Redis running on localhost.
+Needs Ruby 4.0.10, plus Postgres and Redis running on localhost.
 
 ```sh
 bundle install
