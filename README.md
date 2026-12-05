@@ -12,7 +12,7 @@ A small URL shortener: a Sinatra API backed by Postgres, with Redis caching the 
 | `test/`                          | Minitest + Rack::Test tests                                                                                         |
 | `dashboard/`                     | React + TypeScript + Vite front end                                                                                 |
 | `Dockerfile`                     | Two-stage production image that runs Puma as a non-root `app` user                                                  |
-| `docker-compose.yml`             | The `web`, `db` (Postgres 18), `redis` (Redis 8.10) and `caddy` services                                            |
+| `docker-compose.yml`             | The `web`, `db` (Postgres 18), `redis` (Redis 8.12) and `caddy` services                                            |
 | `Caddyfile`                      | Caddy config: serves `luke-links.com` over HTTPS and proxies to `web:4567`                                          |
 | `k8s/`                           | Kubernetes manifests for running the app on a local kind cluster (not used in production)                           |
 | `infra/`                         | Terraform for GCP, the VM's deploy/backup/health scripts, systemd timers (see [`infra/README.md`](infra/README.md)) |
@@ -57,7 +57,7 @@ The API is then on http://localhost:4567. The `caddy` service starts too and wil
 | File               | What it creates                                                                                                      |
 | ------------------ | -------------------------------------------------------------------------------------------------------------------- |
 | `k8s/db.yaml`      | Postgres 18.7 Deployment (1 replica, `Recreate` strategy), a 1Gi `pgdata` PersistentVolumeClaim and the `db` Service |
-| `k8s/redis.yaml`   | Redis 8.10.3 Deployment with the same `maxmemory` settings as Compose, and the `redis` Service. No disk              |
+| `k8s/redis.yaml`   | Redis 8.12.0 Deployment with the same `maxmemory` settings as Compose, and the `redis` Service. No disk              |
 | `k8s/migrate.yaml` | A Job that runs `rake db:migrate` once and stops                                                                     |
 | `k8s/web.yaml`     | The `web` Deployment (2 replicas, readiness and liveness probes on `/health`) and the `web` Service                  |
 
@@ -149,7 +149,7 @@ The test runs 50 virtual users for 30 seconds. Most requests are redirects, the 
 
 `.github/workflows/ci.yml` runs on every pull request and every push to `main`:
 
-1. **test**: runs the test suite against Postgres 18 and Redis 8.10 service containers, then checks the gems against known advisories (`bundle-audit`). The audit runs last so that a newly published advisory doesn't hide the test results.
+1. **test**: runs the test suite against Postgres 18 and Redis 8.12 service containers, then checks the gems against known advisories (`bundle-audit`). The audit runs last so that a newly published advisory doesn't hide the test results.
 2. **dashboard**: checks npm packages for high or critical advisories (`npm audit --audit-level=high`), then lints and builds the dashboard.
 
 The audits can fail on a day nothing changed, because a new advisory was published for a dependency already in use. The fix is usually to merge (or run) the update for that package.
