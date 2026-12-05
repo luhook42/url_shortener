@@ -3,6 +3,9 @@ x-logging: &default-logging
   options:
     max-size: "10m"
     max-file: "3"
+    # Stamp each line with its service name (web, db, caddy...) so shipped
+    # logs can be filtered by service in Cloud Logging.
+    labels: "com.docker.compose.service"
 
 # Images are pinned by digest: a tag can be republished with different contents,
 # a digest can't. The tag is kept for people and Dependabot, which bumps both.

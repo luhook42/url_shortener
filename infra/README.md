@@ -13,7 +13,7 @@ Files under `vm/` sit at the same path they have on the VM: `vm/usr/local/bin/ba
 - `vm/usr/local/bin/vm-drift-check.sh`: compares the installed files with `infra/vm` in the deployed checkout and pings its monitor, or its `/fail` URL with the names of the files that differ (never the diffs, which can include secrets from `/etc`).
 - `vm/etc/systemd/system/`: `backup-db.service` and `.timer` (03:00 UTC daily), `site-health.service` and `.timer` (every 5 minutes), `vm-drift-check.service` and `.timer` (04:00 UTC daily).
 - `vm/etc/systemd/journald.conf.d/size.conf`: caps the system journal at 200 MB.
-- `vm/etc/google-cloud-ops-agent/config.yaml`: adds `/var/log/auth.log` (SSH logins, sudo) to the logs sent to Cloud Logging.
+- `vm/etc/google-cloud-ops-agent/config.yaml`: sends `/var/log/auth.log` (SSH logins, sudo) and every Docker container's log to Cloud Logging (kept 30 days), so app logs survive the container being replaced on deploy. Each container line is parsed as JSON and carries its Compose service name, so you can filter with `log_id("docker") AND jsonPayload.attrs."com.docker.compose.service"="web"`.
 - `bin/sync-vm.sh` (run on your Mac): uploads `vm/` and runs `vm-apply.sh` on the VM to compare or install the files above.
 
 ## Installing and checking server files

@@ -1,12 +1,24 @@
 # Ops Agent settings. Installed by infra/bin/sync-vm.sh.
-# Adds /var/log/auth.log (SSH logins, sudo) to the built-in syslog collection.
+# Adds /var/log/auth.log (SSH logins, sudo) to the built-in syslog collection,
+# and every Docker container's log file, so app logs survive deploys and can
+# be searched and alerted on in Cloud Logging.
 logging:
   receivers:
     auth_log:
       type: files
       include_paths:
         - /var/log/auth.log
+    docker:
+      type: files
+      include_paths:
+        - /var/lib/docker/containers/*/*-json.log
+  processors:
+    docker_json:
+      type: parse_json
   service:
     pipelines:
       auth_pipeline:
         receivers: [auth_log]
+      docker_pipeline:
+        receivers: [docker]
+        processors: [docker_json]
