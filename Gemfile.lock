@@ -119,21 +119,22 @@ PLATFORMS
   ruby
 
 DEPENDENCIES
+  activerecord (~> 8.1)
   bcrypt (~> 3.1)
   bundler-audit (~> 0.9)
   connection_pool (~> 3.0)
   minitest (~> 6.1)
-  pg
-  puma
+  pg (~> 1.7)
+  puma (~> 8.1)
   rack-attack (~> 6.8)
   rack-cors (~> 3.0)
   rack-test (~> 2.3)
   rackup (~> 2.3)
-  rake
-  redis
+  rake (~> 13.4)
+  redis (~> 6.1)
   rubocop (~> 1.92)
-  sinatra
-  sinatra-activerecord
+  sinatra (~> 4.2)
+  sinatra-activerecord (~> 2.0)
 
 CHECKSUMS
   activemodel (8.1.4.1) sha256=063caf105372fbc98b2d789e4be23de63ac5c043f7d9330f04e2caddb7012805
