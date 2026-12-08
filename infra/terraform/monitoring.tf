@@ -160,3 +160,95 @@ resource "google_monitoring_alert_policy" "agent_silent" {
     content   = "shortener-vm stopped sending agent metrics. Check `gcloud compute instances list` (is the VM running?). On the VM: `systemctl is-active google-cloud-ops-agent` and `sudo journalctl -u google-cloud-ops-agent -n 20`. Fix: `sudo systemctl start google-cloud-ops-agent`. While the agent is down, logs and the disk alert are blind."
   }
 }
+
+# Counts the app's security events (lib/security_log.rb), shipped by the Ops
+# Agent's docker receiver. Anchored to the start of the JSON line: a plain
+# substring match would also count Puma access-log lines whose request path
+# contains the word, letting anyone trigger the alert with GET /?sign_in_failed.
+resource "google_logging_metric" "sign_in_failed" {
+  name        = "sign_in_failed"
+  description = "Failed sign-ins logged by the app"
+  filter      = "logName=\"projects/project-e985c781-9e31-44bf-bee/logs/docker\" AND jsonPayload.log=~\"^\\{\\\"event\\\":\\\"sign_in_failed\\\"\""
+
+  metric_descriptor {
+    metric_kind = "DELTA"
+    value_type  = "INT64"
+  }
+}
+
+resource "google_logging_metric" "rate_limited" {
+  name        = "rate_limited"
+  description = "Requests blocked by rack-attack"
+  filter      = "logName=\"projects/project-e985c781-9e31-44bf-bee/logs/docker\" AND jsonPayload.log=~\"^\\{\\\"event\\\":\\\"rate_limited\\\"\""
+
+  metric_descriptor {
+    metric_kind = "DELTA"
+    value_type  = "INT64"
+  }
+}
+
+# One IP is capped at 10 sign-in attempts a minute, so many failures that are
+# NOT rate limited means guessing from many IPs.
+resource "google_monitoring_alert_policy" "sign_in_failures" {
+  display_name = "Many failed sign-ins"
+  combiner     = "OR"
+
+  conditions {
+    display_name = "More than 20 failed sign-ins in 5 minutes"
+    condition_threshold {
+      filter          = "resource.type = \"gce_instance\" AND metric.type = \"logging.googleapis.com/user/${google_logging_metric.sign_in_failed.name}\""
+      comparison      = "COMPARISON_GT"
+      threshold_value = 20
+      duration        = "0s"
+
+      aggregations {
+        alignment_period     = "300s"
+        per_series_aligner   = "ALIGN_SUM"
+        cross_series_reducer = "REDUCE_SUM"
+      }
+    }
+  }
+
+  alert_strategy {
+    auto_close = "1800s"
+  }
+
+  notification_channels = [google_monitoring_notification_channel.email.id]
+
+  documentation {
+    mime_type = "text/markdown"
+    content   = "More than 20 failed sign-ins in 5 minutes: someone may be guessing passwords from many IPs (one IP is capped at 10 a minute). See them: `gcloud logging read 'log_id(\"docker\") AND jsonPayload.log:\"sign_in_failed\"' --freshness 1h --limit 50 --format 'value(jsonPayload.log)'`. Is one user_id targeted? Many IPs?"
+  }
+}
+
+resource "google_monitoring_alert_policy" "rate_limited_spike" {
+  display_name = "Many rate-limited requests"
+  combiner     = "OR"
+
+  conditions {
+    display_name = "More than 50 blocked requests in 5 minutes"
+    condition_threshold {
+      filter          = "resource.type = \"gce_instance\" AND metric.type = \"logging.googleapis.com/user/${google_logging_metric.rate_limited.name}\""
+      comparison      = "COMPARISON_GT"
+      threshold_value = 50
+      duration        = "0s"
+
+      aggregations {
+        alignment_period     = "300s"
+        per_series_aligner   = "ALIGN_SUM"
+        cross_series_reducer = "REDUCE_SUM"
+      }
+    }
+  }
+
+  alert_strategy {
+    auto_close = "1800s"
+  }
+
+  notification_channels = [google_monitoring_notification_channel.email.id]
+
+  documentation {
+    mime_type = "text/markdown"
+    content   = "More than 50 requests blocked by rate limits in 5 minutes: a flood or password guessing from one place. See which rule and IP: `gcloud logging read 'log_id(\"docker\") AND jsonPayload.log:\"rate_limited\"' --freshness 1h --limit 50 --format 'value(jsonPayload.log)'`. The limits are already blocking it; this is so you know."
+  }
+}
