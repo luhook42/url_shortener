@@ -9,7 +9,7 @@ gem 'activerecord', '~> 8.1' # used directly (models, migrations); sinatra-activ
 gem 'bcrypt', '~> 3.1'
 gem 'connection_pool', '~> 3.0'
 gem 'pg', '~> 1.7'
-gem 'puma', '~> 8.1'
+gem 'puma', '~> 8.2'
 gem 'rack-attack', '~> 6.8'
 gem 'rack-cors', '~> 3.0'
 gem 'rackup', '~> 2.3'
